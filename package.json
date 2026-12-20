@@ -1,0 +1,14 @@
+﻿{
+  "name": "agy-opencode-bridge",
+  "version": "0.1.0",
+  "description": "MCP stdio bridge that lets Antigravity call the local OpenCode CLI as tools",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "server.js",
+  "bin": {
+    "agy-opencode-bridge": "server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
