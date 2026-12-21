@@ -1,0 +1,506 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rune OpenCode</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root{
+      --bg:#0f1115; --panel:#151922; --panel2:#121621; --line:#252b38; --line2:#31394a;
+      --text:#eef2ff; --muted:#a7b0c3; --muted2:#7f8aa3; --accent:#8b7cf6; --good:#35c27a; --warn:#f0b34d; --bad:#ff6b7a;
+      --chip:#1a2030; --btn:#22293a; --btn2:#2a3348;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+    button,input{font:inherit}
+    .app{max-width:1320px;margin:0 auto;padding:14px 16px 24px}
+    .top{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;border-bottom:1px solid var(--line)}
+    .logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#7c3aed,#22d3ee);box-shadow:0 0 0 1px #ffffff22 inset}
+    .title{font-size:28px;font-weight:700;letter-spacing:.2px;margin-right:auto}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#1a1f2b;border:1px solid #2a3243;color:#dbe4ff;font-size:12px}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px #f0b34d22}
+    .dot.ok{background:var(--good);box-shadow:0 0 0 3px #35c27a22}
+    .dot.bad{background:var(--bad);box-shadow:0 0 0 3px #ff6b7a22}
+    .top-actions{display:flex;gap:8px;margin-left:8px}
+    .iconbtn{background:transparent;border:1px solid #2a3243;color:#cfd8ee;border-radius:8px;padding:6px 10px;cursor:pointer}
+    .iconbtn:hover{background:#1a2030}
+
+    .tabs{display:flex;gap:20px;padding:12px 2px 10px;color:var(--muted)}
+    .tab{padding:8px 2px;border-bottom:2px solid transparent;cursor:pointer;user-select:none}
+    .tab.active{color:#fff;border-bottom-color:#d7def0}
+    .subbar{display:flex;align-items:center;gap:12px;padding:10px 0 12px;color:var(--muted)}
+    .subbar .spacer{flex:1}
+    .linkbtn{background:transparent;border:0;color:#d8def2;cursor:pointer;padding:4px 2px}
+    .linkbtn:hover{color:#fff}
+
+    .notice{display:none;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:12px;background:#19160f;border:1px solid #5a4520;color:#f5e7c8;margin:8px 0 12px}
+    .notice.show{display:flex}
+    .notice .msg{display:flex;flex-direction:column;gap:4px}
+    .notice .msg b{font-size:14px;color:#ffe8a8}
+    .notice .msg span{color:#ecdcae}
+    .btn{background:var(--btn);color:#fff;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;cursor:pointer}
+    .btn:hover{background:var(--btn2)}
+    .btn.primary{background:#3b2f7a;border-color:#6f61d8}
+    .btn.primary:hover{background:#4a3a95}
+    .btn.warn{background:#5a4317;border-color:#8a6525}
+    .btn.small{padding:5px 9px;font-size:12px}
+
+    .toolbar{display:flex;gap:10px;align-items:center;padding:8px 0 12px}
+    .search{flex:1;display:flex;align-items:center;gap:8px;background:#121722;border:1px solid #2a3347;border-radius:10px;padding:0 12px;min-width:260px}
+    .search input{width:100%;background:transparent;border:0;color:var(--text);padding:10px 0;outline:none}
+    .count{color:var(--muted);font-size:12px;white-space:nowrap}
+    .toolbar .right{display:flex;gap:8px;align-items:center}
+
+    .panel{background:transparent;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .group{border-top:1px solid var(--line)}
+    .group:first-child{border-top:0}
+    .group-head{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#121621}
+    .group-title{font-size:18px;font-weight:700}
+    .group-meta{color:var(--muted);font-size:12px}
+    .group-meta code{color:#c8d3ea;background:#0f1420;padding:1px 5px;border-radius:6px;border:1px solid #2a3345}
+    .group-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+    .chev{color:#8f98ad;width:18px;text-align:center}
+
+    .row{display:grid;grid-template-columns: 40px minmax(260px,1.4fr) minmax(260px,1.2fr) 160px 180px;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid #1d2331;background:#0f131d}
+    .row:hover{background:#131926}
+    .row.header{background:#101522;color:#99a5bf;font-size:12px;padding:9px 14px}
+    .name{font-size:14px;color:#f3f6ff}
+    .sub{color:var(--muted2);font-size:12px;margin-top:2px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#b8c4dc}
+    .status{justify-self:start;color:var(--muted);font-size:12px;padding:4px 8px;border-radius:999px;background:#171d2a;border:1px solid #2a3345}
+    .status.on{color:#d9fff0;background:#10261c;border-color:#1e6a47}
+    .status.pending{color:#ffe8b0;background:#2a2110;border-color:#7a5a1f}
+    .actions{display:flex;gap:10px;justify-self:end}
+    .link{background:transparent;border:0;color:#d8def2;cursor:pointer;padding:0}
+    .link:hover{color:#fff;text-decoration:underline}
+
+    /* switch */
+    .sw{position:relative;width:38px;height:22px;display:inline-block}
+    .sw input{opacity:0;width:0;height:0;position:absolute}
+    .sw .sl{position:absolute;inset:0;background:#3a4256;border-radius:999px;transition:.15s;border:1px solid #4a556d}
+    .sw .sl:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#d8deea;border-radius:50%;transition:.15s}
+    .sw input:checked + .sl{background:#7f72ea;border-color:#9b90ff}
+    .sw input:checked + .sl:before{transform:translateX(16px);background:white}
+    .sw input:disabled + .sl{opacity:.45;cursor:not-allowed}
+
+    .empty{padding:28px 16px;color:var(--muted);text-align:center}
+    .footer{padding:14px 2px;color:var(--muted2);font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+    .footer code{color:#c8d3ea}
+    .hidden{display:none !important}
+
+    @media (max-width: 980px){
+      .row{grid-template-columns: 40px minmax(180px,1fr) 130px 140px}
+      .hide-md{display:none}
+    }
+    @media (max-width: 700px){
+      .title{font-size:22px}
+      .row{grid-template-columns: 40px 1fr 120px}
+      .hide-sm{display:none}
+      .toolbar{flex-direction:column;align-items:stretch}
+      .toolbar .right{justify-content:space-between}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="title">Rune OpenCode</div>
+      <div id="syncPill" class="pill"><span id="syncDot" class="dot"></span><span id="syncText">Checking...</span></div>
+      <div class="top-actions">
+        <button class="iconbtn" onclick="refreshAll()" title="Refresh">Refresh</button>
+        <button class="iconbtn" onclick="openRawUi()" title="Open gateway in browser">Open</button>
+      </div>
+    </div>
+    <div id="toast" style="display:none;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #31405f;background:#141b2b;color:#dbe7ff;font-size:12px;white-space:pre-wrap"></div>
+    <div id="confirmBox" style="display:none;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid #6a4b1f;background:#1a160f;color:#f3e6c2">
+      <div id="confirmMsg" style="margin-bottom:10px;font-size:13px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn warn" id="confirmYes">Confirm</button>
+        <button class="btn" id="confirmNo">Cancel</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">Models <span id="tabCount" class="muted"></span></div>
+      <div class="tab" onclick="showConfig()">Gateway</div>
+      <div class="tab" onclick="showConfig()">Paths</div>
+    </div>
+
+    <div id="syncNotice" class="notice">
+      <div class="msg">
+        <b>Antigravity sync pending</b>
+        <span id="syncDetail">Model changes are saved locally but not applied to Antigravity yet.</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick="refreshAll()">Refresh</button>
+        <button class="btn warn" onclick="applySync()">Apply now</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <span style="color:#8ea0c2">Ă¢Å’â€¢</span>
+        <input id="q" type="text" placeholder="Search models or providers..." oninput="render()" />
+      </div>
+      <div class="right">
+        <span id="countText" class="count"></span>
+        <button class="btn small" onclick="selectVisible(true)">Enable visible</button>
+        <button class="btn small" onclick="selectVisible(false)">Disable visible</button>
+        <button class="btn small primary" onclick="saveOnly()">Save</button>
+      </div>
+    </div>
+
+    <div id="modelsPanel" class="panel">
+      <div class="row header">
+        <div></div>
+        <div>Model</div>
+        <div class="hide-md">Model ID</div>
+        <div class="hide-sm">Status</div>
+        <div style="text-align:right">Actions</div>
+      </div>
+      <div id="groups"></div>
+    </div>
+
+    <div id="configPanel" class="panel hidden" style="margin-top:12px">
+      <div style="padding:14px 14px 6px;border-bottom:1px solid var(--line);background:#121621">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px">Gateway config</div>
+        <div class="muted">Local OpenCode Rune gateway (no agy-byom). Save then Apply to sync Antigravity picker.</div>
+      </div>
+      <div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+        <label>Host<br><input id="host" type="text" style="width:100%"></label>
+        <label>Port<br><input id="port" type="number" style="width:100%"></label>
+        <label>Models filter<br><input id="modelsFilter" type="text" style="width:100%" placeholder="opencode/"></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:22px"><input id="reuseSession" type="checkbox"> Reuse session per (dir+model)</label>
+        <label style="grid-column:1/-1">OpenCode binary<br><input id="opencodeBin" type="text" style="width:100%"></label>
+        <label style="grid-column:1/-1">Default working directory<br><input id="defaultDir" type="text" style="width:100%"></label>
+      </div>
+      <div style="padding:0 14px 14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" onclick="saveOnly()">Save config</button>
+        <button class="btn warn" onclick="saveAndApply()">Save + Apply sync</button>
+        <button class="btn" onclick="removeSync()">Remove synced models</button>
+      </div>
+      <div style="padding:0 14px 14px" class="muted">
+        Endpoint base: <code id="base"></code><br>
+        Gemini model URL: <code id="sample"></code><br>
+        Config file: <code id="configPath"></code>
+      </div>
+      <div style="padding:0 14px 16px">
+        <div style="font-weight:700;margin-bottom:6px">Antigravity settings files</div>
+        <div id="paths" class="muted"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Local-only gateway for OpenCode Rune models.</span>
+      <span>After Apply, reload Antigravity to refresh the model picker.</span>
+    </div>
+  </div>
+
+<script>
+const state = {
+  config: null,
+  models: [],
+  health: null,
+  syncStatus: null,
+  enabled: new Set(),
+  busy: false,
+};
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function showToast(msg, kind='info'){
+  const el = document.getElementById('toast');
+  el.style.display = 'block';
+  el.style.borderColor = kind==='error' ? '#7a2f3a' : (kind==='ok' ? '#2b6a4a' : '#31405f');
+  el.style.background = kind==='error' ? '#241318' : (kind==='ok' ? '#10241a' : '#141b2b');
+  el.style.color = kind==='error' ? '#ffd7dd' : (kind==='ok' ? '#d8ffe9' : '#dbe7ff');
+  el.textContent = String(msg || '');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>{ el.style.display='none'; }, 6000);
+}
+function uiConfirm(msg){
+  return new Promise((resolve) => {
+    const box = document.getElementById('confirmBox');
+    document.getElementById('confirmMsg').textContent = String(msg||'Confirm?');
+    box.style.display = 'block';
+    const yes = document.getElementById('confirmYes');
+    const no = document.getElementById('confirmNo');
+    const cleanup = (v)=>{ box.style.display='none'; yes.onclick=null; no.onclick=null; resolve(v); };
+    yes.onclick = ()=>cleanup(true);
+    no.onclick = ()=>cleanup(false);
+  });
+}
+async function api(path, opts={}){
+  const fetcher = (window.sidecar && typeof window.sidecar.fetch === 'function')
+    ? window.sidecar.fetch.bind(window.sidecar)
+    : fetch;
+  const res = await fetcher(path, { headers: { 'Content-Type':'application/json', ...(opts.headers||{}) }, ...opts });
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = { raw:text }; }
+  if (!res.ok) throw data;
+  return data;
+}
+
+function currentConfigFromForm() {
+  const c = state.config || {};
+  return {
+    ...c,
+    host: document.getElementById('host').value.trim() || '127.0.0.1',
+    port: Number(document.getElementById('port').value || 24182),
+    defaultDir: document.getElementById('defaultDir').value.trim(),
+    opencodeBin: document.getElementById('opencodeBin').value.trim(),
+    modelsFilter: document.getElementById('modelsFilter').value.trim(),
+    reuseSession: document.getElementById('reuseSession').checked,
+    enabledModels: Array.from(state.enabled),
+  };
+}
+
+function setBusy(v){ state.busy = v; document.body.style.cursor = v ? 'progress' : ''; }
+
+function showConfig(){
+  document.getElementById('configPanel').classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i!==0));
+}
+function showModels(){
+  document.getElementById('configPanel').classList.add('hidden');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i===0));
+}
+document.querySelectorAll('.tab')[0].addEventListener('click', showModels);
+
+function modelProvider(id){ const s=String(id||''); return s.includes('/') ? s.split('/')[0] : 'other'; }
+function modelName(id){ const s=String(id||''); return s.includes('/') ? s.split('/').slice(1).join('/') : s; }
+
+function render(){
+  const q = (document.getElementById('q').value || '').trim().toLowerCase();
+  const models = state.models.filter(m => !q || m.id.toLowerCase().includes(q) || (m.label||'').toLowerCase().includes(q));
+  const groups = new Map();
+  for (const m of models) {
+    const p = modelProvider(m.id);
+    if (!groups.has(p)) groups.set(p, []);
+    groups.get(p).push(m);
+  }
+  const enabledTotal = state.enabled.size;
+  document.getElementById('tabCount').textContent = state.models.length ? String(state.models.length) : '';
+  document.getElementById('countText').textContent = `${enabledTotal} / ${state.models.length} enabled`;
+
+  const wrap = document.getElementById('groups');
+  if (!models.length) {
+    wrap.innerHTML = '<div class="empty">No models match this filter.</div>';
+    return;
+  }
+
+  wrap.innerHTML = Array.from(groups.entries()).map(([provider, items]) => {
+    const allOn = items.every(m => state.enabled.has(m.id));
+    const someOn = items.some(m => state.enabled.has(m.id));
+    return `
+      <div class="group">
+        <div class="group-head">
+          <div class="chev">Ă¢â€“Â¾</div>
+          <div>
+            <div class="group-title">${esc(providerLabel(provider))}</div>
+            <div class="group-meta">${items.length} models Ă‚Â· <code>${esc(provider)}</code></div>
+          </div>
+          <div class="group-right">
+            <span class="group-meta">${someOn ? (allOn ? 'All enabled' : 'Partially enabled') : 'Disabled'}</span>
+            <button class="btn small" onclick="toggleProvider('${esc(provider)}', ${(!allOn).toString()})">${allOn ? 'Disable all' : 'Enable all'}</button>
+          </div>
+        </div>
+        ${items.map(m => rowHtml(m)).join('')}
+      </div>`;
+  }).join('');
+}
+
+function providerLabel(provider){
+  if (provider === 'opencode') return 'OpenCode Zen';
+  return provider.charAt(0).toUpperCase() + provider.slice(1);
+}
+
+function rowHtml(m){
+  const on = state.enabled.has(m.id);
+  const pending = isPending(m.id);
+  const statusClass = on ? (pending ? 'pending' : 'on') : '';
+  const statusText = on ? (pending ? 'Pending sync' : 'Enabled') : 'Disabled';
+  return `
+    <div class="row">
+      <div>
+        <label class="sw" title="Enable/disable model">
+          <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleModel('${esc(m.id)}', this.checked)">
+          <span class="sl"></span>
+        </label>
+      </div>
+      <div>
+        <div class="name">${esc(m.label || modelName(m.id))}</div>
+        <div class="sub hide-md">${esc(providerLabel(modelProvider(m.id)))} provider</div>
+      </div>
+      <div class="mono hide-md">${esc(m.id)}</div>
+      <div class="hide-sm"><span class="status ${statusClass}">${statusText}</span></div>
+      <div class="actions">
+        <button class="link" onclick="testModel('${esc(m.id)}')">Test</button>
+        <button class="link" onclick="showConfig()">Configure</button>
+      </div>
+    </div>`;
+}
+
+function isPending(modelId){
+  const ss = state.syncStatus;
+  if (!ss || !ss.pending) return false;
+  // if anything pending, show pending for enabled models not matching synced target set
+  return state.enabled.has(modelId);
+}
+
+function renderSync(){
+  const ss = state.syncStatus || { pending:false };
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  const notice = document.getElementById('syncNotice');
+  const detail = document.getElementById('syncDetail');
+  dot.className = 'dot ' + (ss.pending ? '' : 'ok');
+  text.textContent = ss.pending ? 'Needs apply' : 'Synced';
+  notice.classList.toggle('show', !!ss.pending);
+  if (ss.pending) {
+    const files = ss.files || {};
+    const pendingFiles = Object.entries(files).filter(([,v])=>v && v.pending).map(([k])=>k);
+    detail.textContent = `Local model selection differs from Antigravity settings (${pendingFiles.join(', ') || 'pending'}). Apply to update the model picker.`;
+  }
+}
+
+function fillConfig(){
+  const c = state.config || {};
+  document.getElementById('host').value = c.host || '127.0.0.1';
+  document.getElementById('port').value = c.port || 24182;
+  document.getElementById('defaultDir').value = c.defaultDir || '';
+  document.getElementById('opencodeBin').value = c.opencodeBin || '';
+  document.getElementById('modelsFilter').value = c.modelsFilter || '';
+  document.getElementById('reuseSession').checked = !!c.reuseSession;
+  document.getElementById('base').textContent = (state.health && state.health.endpointBase) || '';
+  document.getElementById('sample').textContent = ((state.health && state.health.endpointBase) || '') + '/v1beta/models/<model-id>:generateContent';
+  document.getElementById('configPath').textContent = (state.health && state.health.configPath) || '';
+  const paths = (state.health && state.health.antigravityPaths) || {};
+  document.getElementById('paths').innerHTML = Object.entries(paths).map(([k,v])=>`<div><b>${esc(k)}</b>: <code>${esc(v)}</code></div>`).join('') || '<span class="muted">No paths</span>';
+}
+
+async function refreshAll(){
+  try {
+    setBusy(true);
+    const [health, cfg, models] = await Promise.all([
+      api('/api/health'),
+      api('/api/config'),
+      api('/api/models'),
+    ]);
+    state.health = health;
+    state.config = cfg.config;
+    state.syncStatus = cfg.syncStatus || health.syncStatus || models.syncStatus || null;
+    state.models = models.models || [];
+    const enabled = (state.config.enabledModels && state.config.enabledModels.length) ? state.config.enabledModels : state.models.map(m=>m.id);
+    state.enabled = new Set(enabled.filter(id => state.models.some(m=>m.id===id)));
+    // if config had null/empty meaning "all", keep all selected
+    if (!Array.isArray(state.config.enabledModels)) state.enabled = new Set(state.models.map(m=>m.id));
+    fillConfig();
+    renderSync();
+    render();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('syncText').textContent = 'Error';
+    document.getElementById('syncDot').className = 'dot bad';
+    document.getElementById('groups').innerHTML = `<div class="empty">Failed to load gateway UI.<br><span class="muted">${esc((e && (e.error?.message || e.message)) || JSON.stringify(e))}</span></div>`;
+  } finally {
+    setBusy(false);
+  }
+}
+
+function toggleModel(id, on){
+  if (on) state.enabled.add(id); else state.enabled.delete(id);
+  markLocalPending();
+  render();
+}
+function toggleProvider(provider, on){
+  for (const m of state.models) if (modelProvider(m.id) === provider) { if (on) state.enabled.add(m.id); else state.enabled.delete(m.id); }
+  markLocalPending();
+  render();
+}
+function selectVisible(on){
+  const q = (document.getElementById('q').value || '').trim().toLowerCase();
+  for (const m of state.models) {
+    if (q && !(m.id.toLowerCase().includes(q) || (m.label||'').toLowerCase().includes(q))) continue;
+    if (on) state.enabled.add(m.id); else state.enabled.delete(m.id);
+  }
+  markLocalPending();
+  render();
+}
+
+function markLocalPending(){
+  // lightweight local hint until saved/synced response returns authoritative status
+  state.syncStatus = { ...(state.syncStatus||{}), pending: true, files: state.syncStatus?.files || {} };
+  renderSync();
+  render();
+}
+
+async function saveOnly(){
+  try {
+    setBusy(true);
+    const payload = currentConfigFromForm();
+    const r = await api('/api/config', { method:'PUT', body: JSON.stringify(payload) });
+    state.config = r.config;
+    state.syncStatus = r.syncStatus || state.syncStatus;
+    fillConfig(); renderSync(); render();
+    return r;
+  } finally { setBusy(false); }
+}
+
+async function applySync(){
+  try {
+    setBusy(true);
+    await saveOnly();
+    const r = await api('/api/sync-antigravity', { method:'POST', body:'{}' });
+    state.syncStatus = r.syncStatus || state.syncStatus;
+    renderSync(); render();
+    showToast(`Applied. Synced ${r.count || 0} models. Reload Antigravity to refresh the model picker.`, 'ok');
+  } catch (e) {
+    showToast('Sync failed: ' + ((e && (e.error?.message || e.message || e.error)) || JSON.stringify(e)), 'error');
+  } finally { setBusy(false); }
+}
+
+async function saveAndApply(){ await applySync(); }
+
+async function removeSync(){
+  if (!(await uiConfirm('Remove Rune OpenCode models from Antigravity settings?'))) return;
+  try {
+    setBusy(true);
+    const r = await api('/api/sync-antigravity/remove', { method:'POST', body:'{}' });
+    state.syncStatus = r.syncStatus || state.syncStatus;
+    renderSync(); render();
+    showToast('Removed. Reload Antigravity to refresh the model picker.', 'ok');
+  } catch (e) {
+    showToast('Remove failed: ' + ((e && (e.error?.message || e.message || e.error)) || JSON.stringify(e)), 'error');
+  } finally { setBusy(false); }
+}
+
+async function testModel(id){
+  try {
+    setBusy(true);
+    const base = (state.health && state.health.endpointBase) || location.origin;
+    const url = base.replace(/\/$/, '') + '/v1beta/models/' + encodeURIComponent(id) + ':generateContent';
+    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ contents:[{role:'user', parts:[{text:'Reply with exactly: PONG'}]}] }) });
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p=>p.text).filter(Boolean).join('') || JSON.stringify(data).slice(0,300);
+    showToast(`Test ${id}: ${text}`, text === 'PONG' ? 'ok' : 'info');
+  } catch (e) {
+    showToast('Test failed: ' + ((e && e.message) || String(e)), 'error');
+  } finally { setBusy(false); }
+}
+
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); showToast('Copied: ' + t, 'ok'); } catch { showToast('Copy failed: ' + t, 'error'); }
+}
+
+function openRawUi(){
+  const base = (state.health && state.health.endpointBase) || 'http://127.0.0.1:24182';
+  window.open(base + '/', '_blank');
+}
+
+refreshAll();
+</script>
+</body>
+</html>

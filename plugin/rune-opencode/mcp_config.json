@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "opencode": {
+      "command": "node",
+      "args": ["C:\\Users\\huynh\\.gemini\\config\\plugins\\rune-opencode\\mcp\\opencode-bridge-server.js"],
+      "env": {
+        "OPENCODE_BIN": "C:\\Users\\huynh\\AppData\\Roaming\\rune-opencode\\cli\\2.66.1-x64\\opencode-cli.exe",
+        "OPENCODE_DEFAULT_DIR": "C:\\Users\\huynh\\OneDrive\\Documents\\Default Project"
+      }
+    }
+  }
+}

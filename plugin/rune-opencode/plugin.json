@@ -1,0 +1,21 @@
+{
+  "name": "rune-opencode",
+  "displayName": "Rune OpenCode",
+  "version": "0.2.3",
+  "description": "Self-contained Antigravity sidecar for local OpenCode/Rune: Gemini-compatible gateway, model sync to Antigravity picker, and MCP ask_opencode tools (no agy-byom).",
+  "logo": "assets/logo.svg",
+  "category": "Developer Tools",
+  "keywords": [
+    "opencode",
+    "rune",
+    "antigravity",
+    "gemini",
+    "mcp",
+    "shim"
+  ],
+  "author": {
+    "name": "local"
+  },
+  "license": "MIT",
+  "mcpConfig": "./mcp_config.json"
+}
