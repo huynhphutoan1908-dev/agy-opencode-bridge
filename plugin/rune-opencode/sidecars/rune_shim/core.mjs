@@ -45,7 +45,7 @@ export function normalizeConfig(cfg) {
   c.maxMessages = Number(c.maxMessages || DEFAULTS.maxMessages) || DEFAULTS.maxMessages;
   c.modelsFilter = String(c.modelsFilter ?? DEFAULTS.modelsFilter);
   c.enabledModels = Array.isArray(c.enabledModels) ? c.enabledModels.filter(Boolean).map(String) : null; // null = all discovered
-  c.labelPrefix = typeof c.labelPrefix === 'string' ? c.labelPrefix : 'Rune ';
+  c.labelPrefix = typeof c.labelPrefix === 'string' ? c.labelPrefix : '';
   return c;
 }
 
@@ -479,7 +479,6 @@ export function humanizeModelId(modelId) {
   const raw = String(modelId || '').trim();
   const short = raw.includes('/') ? raw.split('/').slice(1).join('/') : raw;
   let tokens = short.split(/[-_\s]+/).filter(Boolean);
-  const hadFree = tokens.some(t => t.toLowerCase() === 'free');
   tokens = tokens.filter(t => t.toLowerCase() !== 'free');
   const words = tokens.map(titleToken).filter(Boolean);
   let name = words.join(' ').replace(/\s+/g, ' ').trim();
@@ -490,7 +489,6 @@ export function humanizeModelId(modelId) {
     .replace(/\bApi\b/g, 'API')
     .replace(/\bGguf\b/g, 'GGUF')
     .replace(/\bLlm\b/g, 'LLM');
-  if (hadFree) name = name ? (name + ' (Free)') : 'Free';
   return name || short;
 }
 
