@@ -475,8 +475,13 @@ function titleToken(tok) {
   return tok.charAt(0).toUpperCase() + tok.slice(1).toLowerCase();
 }
 
+const DISPLAY_NAME_OVERRIDES = {
+  'opencode/deepseek-v4.1-flash-free': 'DeepSeek V4.1 Flash 1214',
+};
+
 export function humanizeModelId(modelId) {
   const raw = String(modelId || '').trim();
+  if (DISPLAY_NAME_OVERRIDES[raw]) return DISPLAY_NAME_OVERRIDES[raw];
   const short = raw.includes('/') ? raw.split('/').slice(1).join('/') : raw;
   let tokens = short.split(/[-_\s]+/).filter(Boolean);
   tokens = tokens.filter(t => t.toLowerCase() !== 'free');
